@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 — 18/12/2026
+
+- Nhận diện màn hình Cloudflare Turnstile mới của J&T và báo đúng nguyên nhân thay vì lỗi mã/điện thoại chung chung.
+- Không giữ đăng ký J&T mới chưa thể lấy baseline do xác minh tương tác; giữ dữ liệu cũ và áp dụng backoff một giờ.
+- Ghi rõ giới hạn tra cứu HTTP khi website yêu cầu xác minh và nhu cầu API được cấp quyền.
+
 ## 0.3.1 — 26/11/2026
 
 - Thêm trigger Task Scheduler lặp mỗi phút để khôi phục bot bị dừng, kể cả trường hợp bị hủy với mã `0xC000013A`.

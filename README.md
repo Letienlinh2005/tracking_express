@@ -223,6 +223,8 @@ API trả mới trước; adapter đảo về cũ trước rồi sắp xếp the
 
 ## J&T Express Việt Nam
 
+**Cập nhật 18/12/2026:** website hiện đặt Cloudflare Turnstile trước kết quả tra cứu. Adapter HTTP nhận diện màn hình xác minh và báo rõ yêu cầu, thay vì kết luận sai mã/số điện thoại. Khi gặp guard, đơn mới không được lưu như một đơn đã theo dõi; đơn cũ và lịch sử vẫn được giữ, với backoff tối thiểu một giờ. Tra cứu tự động qua website chỉ hoạt động khi hãng thực sự trả hành trình mà không yêu cầu xác minh tương tác. Để có tích hợp tự động ổn định khi guard đang bật, cần API tracking được cấp quyền; mở website và xác minh thủ công không bảo đảm phiên HTTP của bot sẽ dùng lại được.
+
 Adapter gọi đúng form tra cứu của [J&T Việt Nam](https://jtexpress.vn/vi/tracking?type=track):
 
 ```http

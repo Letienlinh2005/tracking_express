@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
-from tracker.adapters.base import CarrierAdapter, TrackingError
+from tracker.adapters.base import CarrierAdapter, HumanVerificationRequired, TrackingError
 from tracker.adapters.spx import is_terminal, normalized
 from tracker.http import TrackingHTTP
 from tracker.models import Snapshot, TrackingEvent, parse_time
@@ -38,6 +38,14 @@ class JNTAdapter(CarrierAdapter):
 
     def parse(self, html: str, tracking_number: str) -> Snapshot:
         soup = BeautifulSoup(html, "html.parser")
+        if soup.select_one("#tracking-guard") or (
+            soup.select_one(".cf-turnstile") and not soup.select_one(".result-vandon-item")
+        ):
+            raise HumanVerificationRequired(
+                "J&T đang yêu cầu xác minh Cloudflare Turnstile trên website. "
+                "Bot chưa thể lấy hành trình tự động qua trang này; đây không phải kết luận mã "
+                "hoặc 4 số điện thoại bị sai. Tra cứu trực tiếp tại https://jtexpress.vn/vi/tracking."
+            )
         error = soup.find("input", id="error")
         if error and str(error.get("value") or "").strip():
             raise TrackingError("J&T không xác thực được 4 số cuối điện thoại cho mã này.")

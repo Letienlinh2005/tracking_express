@@ -14,6 +14,30 @@ from tracker.service import TrackingService
 NUMBER = "JNTTEST987654"
 
 
+def test_turnstile_guard_is_reported_as_verification_not_wrong_phone(tz):
+    from tracker.adapters.base import HumanVerificationRequired
+
+    carrier = adapter(tz)
+    with pytest.raises(HumanVerificationRequired, match="Turnstile"):
+        carrier.parse(
+            '<div id="tracking-guard" data-sitekey="public-key"><noscript>Enable JavaScript</noscript></div>',
+            NUMBER,
+        )
+
+
+def test_guarded_new_registration_does_not_leave_a_fake_tracked_order(db, settings):
+    from tracker.adapters.base import HumanVerificationRequired
+
+    carrier = Mock(
+        configured=True, track=AsyncMock(side_effect=HumanVerificationRequired("Turnstile"))
+    )
+    service = TrackingService(settings, db, {"jnt": carrier})
+    with pytest.raises(HumanVerificationRequired):
+        asyncio.run(service.add(1, NUMBER, "Test", "jnt", "0123"))
+    assert db.find(1, NUMBER) is None
+    assert db.pending() == []
+
+
 def record(time="08:00:00", date="2026-09-25", detail="Hàng đã được chuyển đến【Kho A】"):
     return f"""<div class="result-vandon-item flex flex-col">
       <div><div><ion-icon name="time-outline"></ion-icon><span>{time}</span></div>

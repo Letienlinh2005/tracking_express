@@ -11,6 +11,12 @@ class NotConfigured(TrackingError):
     """The user has not configured a provider endpoint yet."""
 
 
+class HumanVerificationRequired(TrackingError):
+    """The provider requires an interactive verification before exposing tracking data."""
+
+    seconds = 3600
+
+
 class RateLimited(TrackingError):
     def __init__(self, seconds: float = 60) -> None:
         super().__init__("Hãng đang giới hạn hoặc yêu cầu xác minh truy cập; bot sẽ thử lại sau.")

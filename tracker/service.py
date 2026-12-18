@@ -6,7 +6,12 @@ from collections import defaultdict
 from telegram import Bot
 from telegram.error import Forbidden, RetryAfter, TelegramError
 
-from tracker.adapters.base import CarrierAdapter, NotConfigured, TrackingError
+from tracker.adapters.base import (
+    CarrierAdapter,
+    HumanVerificationRequired,
+    NotConfigured,
+    TrackingError,
+)
 from tracker.adapters.jnt import JNTAdapter
 from tracker.config import Settings
 from tracker.database import Database
@@ -50,6 +55,10 @@ class TrackingService:
             )
             try:
                 snapshot = await self.track(carrier, number, phone_last4)
+            except HumanVerificationRequired:
+                # A new registration cannot establish a baseline behind an interactive guard.
+                self.db.delete(chat_id, number)
+                raise
             except TrackingError as error:
                 self.db.record_failure(row["id"], str(error), getattr(error, "seconds", 0))
                 return self.db.get(row["id"]), str(error)
@@ -109,9 +118,13 @@ class TrackingService:
             phone_last4 = phone_last4 or (row["phone_last4"] if row else "")
             try:
                 live = await self.track(carrier, number, phone_last4)
-            except TrackingError:
+            except TrackingError as error:
                 if not cached:
                     raise
+                if isinstance(error, HumanVerificationRequired):
+                    return Snapshot(
+                        cached
+                    ), "J&T yêu cầu xác minh trên website; đang hiển thị lịch sử cũ đã lưu."
                 return Snapshot(
                     cached
                 ), "API tạm thời không truy cập được; đang hiển thị lịch sử đã lưu trong bot."
